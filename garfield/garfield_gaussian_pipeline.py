@@ -1,3 +1,4 @@
+import numpy as np
 import typing
 from dataclasses import dataclass, field
 from typing import Literal, Type, Mapping, Any, Optional, List, Dict
@@ -18,7 +19,7 @@ from nerfstudio.viewer.viewer import VISER_NERFSTUDIO_SCALE_RATIO
 from nerfstudio.models.splatfacto import SplatfactoModel
 
 from cuml.cluster.hdbscan import HDBSCAN
-from nerfstudio.models.splatfacto import RGB2SH
+from nerfstudio.models.splatfacto import RGB2SH, SH2RGB
 
 import tqdm
 
@@ -544,6 +545,30 @@ class GarfieldGaussianPipeline(VanillaPipeline):
         """Export the visible gaussians to a .ply file"""
         # location to save
         output_dir = f"outputs/{self.datamanager.config.dataparser.data.name}"
+        filename = Path(output_dir) / f"gaussian_metadata.json"
+        print("Also exporting cluster information now, to ", filename)
+        cluster_colors = self.model.colors.clone()
+        cluster_labels = self.cluster_labels
+
+        dataparser_transform = self.datamanager.train_dataparser_outputs.dataparser_transform
+        dataparser_scale = self.datamanager.train_dataparser_outputs.dataparser_scale
+        
+        data = {
+            "cluster_labels": cluster_labels.detach().cpu().numpy().tolist(),
+            "cluster_colors": cluster_colors.detach().cpu().numpy().tolist(),
+            "dataparser_transform": dataparser_transform.detach().cpu().numpy().tolist(),
+            "dataparser_scale": np.full((10, 10), dataparser_scale).tolist(),  # to avoid pickle stack underflow
+        }
+        
+        self._reset_state(None)
+
+        data["colors"] = self.model.colors.detach().cpu().numpy().tolist()
+
+        import json
+        with open(filename, mode="w") as f:
+            json.dump(data, f)
+
+        output_dir = f"outputs/{self.datamanager.config.dataparser.data.name}"
         filename = Path(output_dir) / f"gaussians.ply"
 
         # Copied from exporter.py
@@ -603,6 +628,7 @@ class GarfieldGaussianPipeline(VanillaPipeline):
             count = np.sum(select)
         from nerfstudio.scripts.exporter import ExportGaussianSplat
         ExportGaussianSplat.write_ply(str(filename), count, map_to_tensors)
+
 
 
     def render_from_path(self, button: ViewerButton):

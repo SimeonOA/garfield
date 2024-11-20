@@ -49,10 +49,10 @@ class GarfieldPixelSampler(PixelSampler):
             ...
         ]
         """
-        if isinstance(mask, Tensor):
-            raise NotImplementedError(
-                "GarfieldPixelSampler does not support masks yet."
-            )
+        # if isinstance(mask, Tensor):
+        #     raise NotImplementedError(
+        #         "GarfieldPixelSampler does not support masks yet."
+        #     )
 
         indices = super().sample_method(
             batch_size,

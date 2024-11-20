@@ -66,11 +66,11 @@ garfield_method = MethodSpecification(
             },
             "garfield": {
                 "optimizer": AdamOptimizerConfig(
-                    lr=1e-4, eps=1e-15, weight_decay=1e-6, max_norm=1.0
+                    lr=1e-5, eps=1e-15, weight_decay=1e-6, max_norm=1.0
                 ),
                 # TODO the warmup_steps == pipeline.start_grouping_step, but would be good to not hardcode it
                 "scheduler": ExponentialDecaySchedulerConfig(
-                    lr_final=1e-5, max_steps=10000, warmup_steps=2000
+                    lr_final=1e-6, max_steps=10000, warmup_steps=2000
                 ),
             },
             "camera_opt": {
